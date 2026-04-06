@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#0B1730"/>
+  <rect x="70" y="70" width="1060" height="760" rx="48" fill="url(#paint0_linear)"/>
+  <path d="M450 250L520 180H680L750 250L830 220L900 330L820 390L770 710H430L380 390L300 330L370 220L450 250Z" fill="#EAF4FF"/>
+  <path d="M520 180H680L650 270H550L520 180Z" fill="#7DC9FF"/>
+  <text x="600" y="520" fill="#1D7DF2" font-size="180" font-family="Arial" font-weight="700" text-anchor="middle">10</text>
+  <text x="600" y="790" fill="#EAF4FF" font-size="52" font-family="Arial" text-anchor="middle">BlueSport Jersey</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="70" y1="70" x2="1130" y2="830" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#123665"/>
+      <stop offset="1" stop-color="#09182D"/>
+    </linearGradient>
+  </defs>
+</svg>

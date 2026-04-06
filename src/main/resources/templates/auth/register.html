@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <div class="row g-5 align-items-stretch min-vh-85">
+        
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="glass-panel h-100 d-flex flex-column justify-content-center fade-in-up">
+                <div>
+                    <span class="section-kicker"><i class="bi bi-rocket-takeoff"></i>Join the community</span>
+                    <h2 class="hero-title fs-1 mb-4">Gia nhập không gian thể thao thế hệ mới.</h2>
+                    <p class="section-subtitle fs-5">Chỉ mất 30 giây để tạo tài khoản và bắt đầu hành trình nâng tầm phong cách sống của bạn.</p>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="action-feature">
+                        <div class="feature-icon">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-white">Kích hoạt tức thì</strong>
+                            <span class="small text-muted">Không rườm rà, đăng ký và trải nghiệm ngay lập tức.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="action-feature">
+                        <div class="feature-icon">
+                            <i class="bi bi-gift"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-white">Quyền lợi thành viên</strong>
+                            <span class="small text-muted">Lưu lịch sử đơn hàng và nhận ưu đãi độc quyền.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="form-card fade-in-up stagger-1">
+                <div class="mb-5">
+                    <h2 class="section-title mb-2">Đăng ký thành viên</h2>
+                    <p class="section-subtitle">Khám phá trải nghiệm mua sắm không giới hạn.</p>
+                </div>
+
+                <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4" th:text="${errorMessage}"></div>
+
+                <form th:action="@{/register}" th:object="${user}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input class="form-control" th:field="*{username}" placeholder="Nhập username mong muốn..." required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Mật khẩu</label>
+                        <input class="form-control" type="password" th:field="*{password}" placeholder="Thiết lập mật khẩu an toàn..." required>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100 mb-3" type="submit">
+                        <i class="bi bi-plus-circle-fill"></i> TẠO TÀI KHOẢN
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="small text-muted mb-0">Bạn đã có tài khoản? 
+                        <a th:href="@{/login}" class="text-white fw-bold text-decoration-none">Đăng nhập tại đây</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

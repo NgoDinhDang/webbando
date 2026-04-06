@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container-fluid py-4 py-md-5">
+    <!-- Hero Section -->
+    <section class="cart-hero fade-in-up mb-4">
+        <div class="hero-content">
+            <h1>
+                <i class="bi bi-bag-heart"></i>
+                Giỏ Hàng Của Bạn
+            </h1>
+            <p>Kiểm tra và quản lý các sản phẩm trước khi thanh toán</p>
+        </div>
+        <div class="hero-info">
+            <div class="info-item">
+                <span class="info-label">Tổng sản phẩm</span>
+                <span class="info-value" th:text="${cartCount}">0</span>
+            </div>
+            <div class="info-item">
+                <i class="bi bi-bag-check"></i>
+                <span>Sẵn sàng thanh toán</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Messages -->
+    <div th:if="${successMessage}" class="container-lg" style="margin-bottom: 1rem;">
+        <div class="alert alert-success border-0 fade-in-up" th:text="${successMessage}"></div>
+    </div>
+    <div th:if="${errorMessage}" class="container-lg" style="margin-bottom: 1rem;">
+        <div class="alert alert-danger border-0 fade-in-up" th:text="${errorMessage}"></div>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="container-lg">
+        <div th:if="!${cartItems.isEmpty()}" class="row g-4">
+            <!-- Cart Items Column -->
+            <div class="col-lg-8">
+                <div class="cart-container fade-in-up">
+                    <div class="cart-items-header">
+                        <div class="header-col header-product">Sản Phẩm</div>
+                        <div class="header-col header-price">Đơn Giá</div>
+                        <div class="header-col header-qty">Số Lượng</div>
+                        <div class="header-col header-total">Tạm Tính</div>
+                        <div class="header-col header-action"></div>
+                    </div>
+
+                    <div class="cart-items">
+                        <div class="cart-item-row fade-in-up" th:each="item, stat : ${cartItems}" th:classappend="${'stagger-' + (stat.count % 5 + 1)}">
+                            <!-- Product Info -->
+                            <div class="cart-col product-col">
+                                <div class="product-thumb">
+                                    <img th:src="${item.productImage != null and !#strings.isEmpty(item.productImage) ? item.productImage : '/images/product-placeholder.svg'}" 
+                                         th:alt="${item.productName}"
+                                         class="thumb-img">
+                                </div>
+                                <div class="product-info-mini">
+                                    <h6 class="product-title" th:text="${item.productName}"></h6>
+                                    <div class="product-meta">
+                                        <span class="meta-category" th:text="${item.categoryName}"></span>
+                                        <span class="meta-stock">Kho: <strong th:text="${item.availableStock}"></strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="cart-col price-col">
+                                <span class="mobile-label">Đơn giá:</span>
+                                <span class="price-value" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 2, 'POINT')} + ' đ'"></span>
+                            </div>
+
+                            <!-- Quantity Control -->
+                            <div class="cart-col qty-col">
+                                <span class="mobile-label">Số lượng:</span>
+                                <form th:action="@{'/cart/update/' + ${item.productId}}" method="post" class="qty-control-form">
+                                    <div class="qty-control-inline">
+                                        <button type="button" class="qty-btn-inline qty-minus" th:data-product-id="'qty-' + ${item.productId}">
+                                            <i class="bi bi-dash-lg"></i>
+                                        </button>
+                                        <input class="qty-input-inline" type="number" min="1" 
+                                               th:id="'qty-' + ${item.productId}" 
+                                               th:max="${item.availableStock}" 
+                                               name="quantity" th:value="${item.quantity}">
+                                        <button type="button" class="qty-btn-inline qty-plus" th:data-product-id="'qty-' + ${item.productId}">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                        <button type="submit" class="qty-btn-submit" title="Cập nhật">
+                                            <i class="bi bi-check2"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Subtotal -->
+                            <div class="cart-col total-col">
+                                <span class="mobile-label">Tạm tính:</span>
+                                <span class="subtotal-value" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 2, 'POINT')} + ' đ'"></span>
+                            </div>
+
+                            <!-- Delete -->
+                            <div class="cart-col action-col">
+                                <a class="btn-delete-item" th:href="@{'/cart/remove/' + ${item.productId}}" title="Xóa sản phẩm">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Panel Column -->
+            <div class="col-lg-4">
+                <div class="checkout-panel fade-in-up stagger-2 sticky-top" style="top: 100px;">
+                    <!-- Panel Header -->
+                    <div class="panel-header">
+                        <h3>
+                            <i class="bi bi-receipt"></i>
+                            Tóm Tắt Đơn Hàng
+                        </h3>
+                    </div>
+
+                    <!-- Summary Details -->
+                    <div class="summary-details">
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-bag-fill"></i>
+                                Số sản phẩm
+                            </span>
+                            <span class="summary-value" th:text="${cartCount}">0</span>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">
+                                <i class="bi bi-receipt"></i>
+                                Tạm tính
+                            </span>
+                            <span class="summary-value" th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 2, 'POINT')} + ' đ'"></span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-item discount">
+                            <span class="summary-label">
+                                <i class="bi bi-percent"></i>
+                                Giảm giá
+                            </span>
+                            <span class="summary-value text-success">0 đ</span>
+                        </div>
+
+                        <div class="summary-item shipping">
+                            <span class="summary-label">
+                                <i class="bi bi-truck"></i>
+                                Vận chuyển
+                            </span>
+                            <span class="summary-value text-accent">Miễn phí</span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-item total-row">
+                            <span class="summary-label">Tổng cộng</span>
+                            <span class="total-amount" th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 2, 'POINT')} + ' đ'"></span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="panel-actions">
+                        <!-- Primary CTA -->
+                        <a class="btn-checkout-primary" th:href="@{/order/checkout}">
+                            <i class="bi bi-credit-card2-front-fill"></i>
+                            <span>THANH TOÁN NGAY</span>
+                            <i class="bi bi-arrow-right-short"></i>
+                        </a>
+
+                        <!-- Secondary CTAs -->
+                        <div class="secondary-actions">
+                            <a class="btn-secondary-action btn-continue-shopping" th:href="@{/product}">
+                                <i class="bi bi-shop"></i>
+                                <span>Tiếp Tục Mua Sắm</span>
+                            </a>
+
+                            <form th:action="@{/cart/clear}" method="post" style="display: inline; width: 100%;">
+                                <button type="submit" class="btn-secondary-action btn-clear-all" onclick="return confirm('Bạn chắc chắn muốn xóa toàn bộ sản phẩm khỏi giỏ hàng?');" style="width: 100%; border: none; background: none; padding: 0; cursor: pointer;">
+                                    <i class="bi bi-trash3"></i>
+                                    <span>Xóa Toàn Bộ</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Security Badge -->
+                    <div class="security-badge">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Giao dịch an toàn 100%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty Cart State -->
+        <div class="empty-cart-state fade-in-up" th:if="${cartItems.isEmpty()}">
+            <div class="empty-illustration">
+                <i class="bi bi-bag-x"></i>
+            </div>
+            <h3>Giỏ hàng của bạn đang trống</h3>
+            <p>Hãy thêm sản phẩm để bắt đầu mua sắm</p>
+            <a class="btn-empty-cta" th:href="@{/product}">
+                <i class="bi bi-shop"></i>
+                <span>Tiếp Tục Mua Sắm</span>
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<div th:replace="~{fragments/common :: scripts}"></div>
+
+<script>
+document.querySelectorAll('.qty-minus, .qty-plus').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const productId = this.dataset.productId;
+        const input = document.getElementById(productId);
+        const currentVal = parseInt(input.value) || 1;
+        const maxVal = parseInt(input.getAttribute('max')) || 999;
+        
+        if (this.classList.contains('qty-minus')) {
+            input.value = Math.max(1, currentVal - 1);
+        } else {
+            input.value = Math.min(maxVal, currentVal + 1);
+        }
+    });
+});
+</script>
+
+<style>
+/* Cart Page Styles */
+.cart-hero {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(0, 217, 255, 0.05) 100%);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    backdrop-filter: blur(10px);
+}
+
+.hero-content h1 {
+    color: var(--text);
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.hero-content h1 i {
+    color: var(--primary);
+    font-size: 2.5rem;
+}
+
+.hero-content p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.hero-info {
+    display: flex;
+    gap: 2rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.info-label {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.info-value {
+    color: var(--primary);
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.info-item i {
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+/* Cart Container */
+.cart-container {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.7) 100%);
+    border: 1px solid rgba(255, 107, 53, 0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+}
+
+.cart-items-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.2fr 1fr 0.5fr;
+    gap: 1.5rem;
+    padding: 1.25rem 1.75rem;
+    background: rgba(255, 107, 53, 0.08);
+    border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+    align-items: center;
+}
+
+.header-col {
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+}
+
+.cart-item-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.2fr 1fr 0.5fr;
+    gap: 1.5rem;
+    padding: 1.5rem 1.75rem;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+    transition: all 0.3s ease;
+    animation: slideIn 0.5s ease both;
+}
+
+.cart-item-row:hover {
+    background: rgba(255, 107, 53, 0.05);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.cart-col {
+    display: flex;
+    align-items: center;
+}
+
+.product-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 107, 53, 0.2);
+    margin-right: 1rem;
+}
+
+.thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-info-mini {
+    flex: 1;
+}
+
+.product-title {
+    color: var(--text);
+    font-weight: 700;
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+}
+
+.product-meta {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.meta-category {
+    display: inline-block;
+    background: rgba(0, 217, 255, 0.1);
+    color: var(--accent);
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.meta-stock {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.meta-stock strong {
+    color: var(--text);
+}
+
+.price-value {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.qty-control-form {
+    width: 100%;
+}
+
+.qty-control-inline {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    border-radius: 8px;
+    padding: 0.3rem;
+    width: fit-content;
+}
+
+.qty-btn-inline {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.qty-btn-inline:hover {
+    background: rgba(0, 217, 255, 0.15);
+}
+
+.qty-input-inline {
+    width: 40px;
+    text-align: center;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.25rem;
+}
+
+.qty-input-inline:focus {
+    outline: none;
+}
+
+.qty-btn-submit {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: rgba(255, 107, 53, 0.2);
+    color: var(--primary);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.qty-btn-submit:hover {
+    background: rgba(255, 107, 53, 0.4);
+    color: var(--primary-2);
+}
+
+.subtotal-value {
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.1rem;
+}
+
+.btn-delete-item {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.15);
+    color: #ff3860;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.btn-delete-item:hover {
+    background: rgba(239, 68, 68, 0.3);
+    transform: scale(1.1);
+}
+
+/* Checkout Panel */
+.checkout-panel {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 1) 100%);
+    border: 2px solid rgba(255, 107, 53, 0.4);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(255, 107, 53, 0.15);
+}
+
+.panel-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 107, 53, 0.3);
+}
+
+.panel-header h3 {
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.panel-header i {
+    color: var(--primary);
+    font-size: 1.5rem;
+}
+
+.summary-details {
+    margin-bottom: 2rem;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 0;
+    transition: all 0.2s ease;
+}
+
+.summary-item:hover {
+    background: rgba(255, 107, 53, 0.05);
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    border-radius: 8px;
+}
+
+.summary-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.summary-label i {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+
+.summary-value {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.summary-value.text-success {
+    color: var(--success);
+}
+
+.summary-value.text-accent {
+    color: var(--accent);
+}
+
+.summary-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.3), transparent);
+    margin: 1rem 0;
+}
+
+.total-row {
+    padding: 1.25rem 0;
+    border-top: 1px solid rgba(255, 107, 53, 0.2);
+    border-bottom: none;
+}
+
+.total-row .summary-label {
+    color: var(--text);
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.total-amount {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--primary);
+    display: block;
+    text-shadow: 0 0 20px rgba(255, 107, 53, 0.6);
+    filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.5));
+    animation: glow-pulse 2s ease-in-out infinite;
+    background: rgba(255, 107, 53, 0.1);
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 107, 53, 0.4);
+    box-shadow: 0 0 20px rgba(255, 107, 53, 0.3), inset 0 0 10px rgba(255, 107, 53, 0.1);
+    margin: -0.75rem -1.25rem;
+}
+
+@keyframes glow-pulse {
+    0%, 100% {
+        text-shadow: 0 0 20px rgba(255, 107, 53, 0.6);
+        box-shadow: 0 0 20px rgba(255, 107, 53, 0.3), inset 0 0 10px rgba(255, 107, 53, 0.1);
+    }
+    50% {
+        text-shadow: 0 0 30px rgba(255, 107, 53, 0.8);
+        box-shadow: 0 0 30px rgba(255, 107, 53, 0.5), inset 0 0 15px rgba(255, 107, 53, 0.15);
+    }
+}
+
+.panel-actions {
+    margin-bottom: 1.5rem;
+}
+
+.btn-checkout-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: white;
+    border: none;
+    padding: 1.1rem;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+}
+
+.btn-checkout-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(255, 107, 53, 0.5);
+    color: white;
+}
+
+.secondary-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.btn-secondary-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    color: var(--text);
+}
+
+.btn-continue-shopping {
+    background: rgba(0, 217, 255, 0.15);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.btn-continue-shopping:hover {
+    background: rgba(0, 217, 255, 0.25);
+}
+
+.btn-clear-all {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ff3860;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.btn-clear-all:hover {
+    background: rgba(239, 68, 68, 0.25);
+}
+
+.security-badge {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--success);
+    padding: 1rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.security-badge i {
+    font-size: 1.15rem;
+}
+
+/* Empty Cart State */
+.empty-cart-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.7) 100%);
+    border: 1px solid rgba(255, 107, 53, 0.2);
+    border-radius: 20px;
+}
+
+.empty-illustration {
+    font-size: 4.5rem;
+    color: var(--primary);
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+}
+
+.empty-cart-state h3 {
+    color: var(--text);
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+}
+
+.empty-cart-state p {
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    font-size: 1rem;
+}
+
+.btn-empty-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: white;
+    padding: 1.1rem 2rem;
+    border-radius: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+}
+
+.btn-empty-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(255, 107, 53, 0.5);
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 1199px) {
+    .cart-hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-info {
+        justify-content: center;
+    }
+
+    .hero-content h1 {
+        font-size: 1.75rem;
+    }
+}
+
+@media (max-width: 991px) {
+    .cart-items-header,
+    .cart-item-row {
+        grid-template-columns: 2fr 1fr 0.5fr;
+    }
+
+    .header-price,
+    .price-col,
+    .header-qty,
+    .qty-col {
+        display: none;
+    }
+
+    .cart-item-row {
+        gap: 1rem;
+    }
+
+    .header-col,
+    .cart-col {
+        text-align: left;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-hero {
+        padding: 1.5rem;
+    }
+
+    .hero-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .cart-items-header,
+    .cart-item-row {
+        grid-template-columns: 1fr 0.5fr;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .header-col:not(.header-product),
+    .cart-col:not(.product-col),
+    .cart-col:not(.action-col) {
+        display: none;
+    }
+
+    .product-thumb {
+        width: 60px;
+        height: 60px;
+        margin-right: 0.75rem;
+    }
+
+    .product-title {
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .checkout-panel {
+        position: static;
+        margin-top: 2rem;
+    }
+
+    .panel-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .secondary-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .empty-cart-state {
+        padding: 3rem 1.5rem;
+    }
+
+    .empty-illustration {
+        font-size: 3.5rem;
+    }
+
+    .empty-cart-state h3 {
+        font-size: 1.5rem;
+    }
+}
+
+.mobile-label {
+    display: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 768px) {
+    .mobile-label {
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+}
+</style>
+</body>
+</html>

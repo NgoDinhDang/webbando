@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-5 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-graph-up"></i>Thống kê kinh doanh</span>
+                <h2 class="section-title">Quản lý doanh thu</h2>
+                <p class="section-subtitle mb-0">Theo dõi doanh thu, phân tích xu hướng bán hàng và hiệu suất kinh doanh.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Date Range Filter -->
+    <div class="form-card mb-4 fade-in-up p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Chọn khoảng thời gian</h5>
+        </div>
+        <form method="get" th:action="@{/admin/revenue}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar-event me-1"></i>Từ ngày</label>
+                <input class="form-control" type="date" name="startDate" th:value="${startDate}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar-event me-1"></i>Đến ngày</label>
+                <input class="form-control" type="date" name="endDate" th:value="${endDate}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-funnel-fill"></i> Áp dụng
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a class="btn btn-outline-light w-100 border-0" th:href="@{/admin/revenue}">
+                    <i class="bi bi-arrow-clockwise"></i> Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-3 mb-5 fade-in-up">
+        <!-- Total Revenue -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span class="metric-label">Tổng doanh thu</span>
+                </div>
+                <div class="metric-value" th:text="${totalRevenue}">0 đ</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Revenue in Range -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="metric-label">Doanh thu kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${revenueByDateRange}">0 đ</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+
+        <!-- Total Orders -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-box"></i>
+                    <span class="metric-label">Tổng đơn hàng</span>
+                </div>
+                <div class="metric-value" th:text="${totalOrders}">0</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Orders in Range -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-minecart"></i>
+                    <span class="metric-label">Đơn hàng kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${ordersInRange}">0</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+
+        <!-- Average Order Value (Total) -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span class="metric-label">Giá trị TB các đơn</span>
+                </div>
+                <div class="metric-value" th:text="${avgOrderValue}">0 đ</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Average Order Value (Range) -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-calculator"></i>
+                    <span class="metric-label">Giá trị TB kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${avgOrderValueInRange}">0 đ</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-5">
+        <!-- Status Pie Chart -->
+        <div class="col-lg-5 fade-in-up">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-pie-chart"></i> Phân bổ theo trạng thái đơn hàng</h5>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products Bar Chart -->
+        <div class="col-lg-7 fade-in-up">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-fire"></i> Top sản phẩm bán chạy nhất</h5>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="productsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="form-card p-4 fade-in-up">
+        <h5 class="mb-3"><i class="bi bi-info-circle"></i> Thông tin chi tiết</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Khoảng thời gian</span>
+                    <span class="info-value" th:text="${dateRangeDisplay}">dd/mm/yyyy đến dd/mm/yyyy</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Số ngày trong khoảng</span>
+                    <span class="info-value" th:text="|${daysBetween} ngày|">0 ngày</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Doanh thu/ngày trung bình</span>
+                    <span class="info-value" th:text="${avgRevenuePerDay}">0 đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+        border: 2px solid rgba(255, 107, 53, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.25);
+        transform: translateY(-3px);
+    }
+
+    .metric-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .metric-header i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .metric-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .metric-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+        margin: 0.5rem 0;
+        word-break: break-word;
+    }
+
+    .metric-unit {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .form-card {
+        background: rgba(255, 107, 53, 0.05);
+        border: 1px solid rgba(255, 107, 53, 0.2);
+        border-radius: 12px;
+    }
+
+    .info-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: rgba(255, 107, 53, 0.1);
+        border-left: 3px solid var(--primary);
+        border-radius: 8px;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    canvas {
+        max-height: 300px;
+    }
+</style>
+
+<script th:inline="javascript">
+    // Parse chart data from server
+    let statusData = [];
+    let productsData = [];
+    
+    
+
+    // Status Chart (Doughnut Chart)
+    const initStatusChart = () => {
+        const statusCtx = document.getElementById('statusChart');
+        if (!statusCtx || !statusData || statusData.length === 0) {
+            console.warn('Status chart data not available');
+            return;
+        }
+        
+        const colors = [
+            '#FF6B35',
+            '#FF8C42',
+            '#FFA85C',
+            '#FFB873',
+            '#00D9FF',
+            '#00B8CC'
+        ];
+        
+        try {
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusData.map(s => s.status),
+                    datasets: [{
+                        data: statusData.map(s => s.count),
+                        backgroundColor: colors.slice(0, statusData.length),
+                        borderColor: 'rgba(10, 14, 39, 0.8)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#f1f5f9',
+                                font: { size: 12, weight: '600' },
+                                padding: 15,
+                                boxWidth: 12
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (e) {
+            console.error('Error creating status chart:', e);
+        }
+    };
+
+    // Products Chart (Horizontal Bar Chart)
+    const initProductsChart = () => {
+        const productsCtx = document.getElementById('productsChart');
+        if (!productsCtx || !productsData || productsData.length === 0) {
+            console.warn('Products chart data not available');
+            return;
+        }
+        
+        try {
+            new Chart(productsCtx, {
+                type: 'bar',
+                data: {
+                    labels: productsData.map(p => p.name),
+                    datasets: [{
+                        label: 'Doanh thu (đ)',
+                        data: productsData.map(p => {
+                            const rev = p.revenue;
+                            return typeof rev === 'string' ? parseFloat(rev.replace(/[^\d.-]/g, '')) : rev;
+                        }),
+                        backgroundColor: 'rgba(255, 107, 53, 0.8)',
+                        borderColor: '#FF6B35',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        hoverBackgroundColor: '#FF8C42'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: '#f1f5f9',
+                                font: { size: 12, weight: '600' },
+                                padding: 15
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#f1f5f9' },
+                            grid: { color: 'rgba(255, 107, 53, 0.1)' }
+                        },
+                        y: {
+                            ticks: { color: '#f1f5f9' },
+                            grid: { color: 'rgba(255, 107, 53, 0.1)' }
+                        }
+                    }
+                }
+            });
+        } catch (e) {
+            console.error('Error creating products chart:', e);
+        }
+    };
+
+    // Initialize charts when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('Initializing charts...');
+        setTimeout(() => {
+            initStatusChart();
+            initProductsChart();
+        }, 100);
+    });
+</script>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>
+
+<main class="container py-5">
+    <section class="admin-hero mb-5 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-graph-up"></i>Thống kê kinh doanh</span>
+                <h2 class="section-title">Quản lý doanh thu</h2>
+                <p class="section-subtitle mb-0">Theo dõi doanh thu, phân tích xu hướng bán hàng và hiệu suất kinh doanh.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Date Range Filter -->
+    <div class="form-card mb-4 fade-in-up p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Chọn khoảng thời gian</h5>
+        </div>
+        <form method="get" th:action="@{/admin/revenue}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar-event me-1"></i>Từ ngày</label>
+                <input class="form-control" type="date" name="startDate" th:value="${startDate}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label"><i class="bi bi-calendar-event me-1"></i>Đến ngày</label>
+                <input class="form-control" type="date" name="endDate" th:value="${endDate}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-funnel-fill"></i> Áp dụng
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a class="btn btn-outline-light w-100 border-0" th:href="@{/admin/revenue}">
+                    <i class="bi bi-arrow-clockwise"></i> Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row g-3 mb-5 fade-in-up">
+        <!-- Total Revenue -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span class="metric-label">Tổng doanh thu</span>
+                </div>
+                <div class="metric-value" th:text="${totalRevenue}">0 đ</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Revenue in Range -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-graph-up"></i>
+                    <span class="metric-label">Doanh thu kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${revenueByDateRange}">0 đ</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+
+        <!-- Total Orders -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-box"></i>
+                    <span class="metric-label">Tổng đơn hàng</span>
+                </div>
+                <div class="metric-value" th:text="${totalOrders}">0</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Orders in Range -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-minecart"></i>
+                    <span class="metric-label">Đơn hàng kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${ordersInRange}">0</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+
+        <!-- Average Order Value (Total) -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span class="metric-label">Giá trị TB các đơn</span>
+                </div>
+                <div class="metric-value" th:text="${avgOrderValue}">0 đ</div>
+                <div class="metric-unit">Toàn thời kỳ</div>
+            </div>
+        </div>
+
+        <!-- Average Order Value (Range) -->
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-calculator"></i>
+                    <span class="metric-label">Giá trị TB kỳ này</span>
+                </div>
+                <div class="metric-value" th:text="${avgOrderValueInRange}">0 đ</div>
+                <div class="metric-unit" th:text="${dateRangeShort}">dd/mm - dd/mm</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Status Breakdown -->
+        <div class="col-lg-5 fade-in-up">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-pie-chart"></i> Phân bổ theo trạng thái</h5>
+                
+                <div class="status-breakdown">
+                    <div class="status-item" th:each="status, iterator : ${statusBreakdown}">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="status-name" th:text="${status.key}">PENDING</span>
+                            <span class="status-count" th:text="${status.value}">0</span>
+                        </div>
+                        <div class="progress" style="height: 8px; border-radius: 10px; background: rgba(255, 107, 53, 0.1);">
+                            <div class="progress-bar" 
+                                 style="background: linear-gradient(90deg, #FF6B35, #FF8C42);"
+                                 th:style="'width: ' + ${(status.value / totalOrders) * 100} + '%'"
+                                 role="progressbar">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Products -->
+        <div class="col-lg-7 fade-in-up">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-fire"></i> Sản phẩm bán chạy nhất</h5>
+                
+                <div class="table-responsive" th:if="${!topProducts.isEmpty()}">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th style="color: var(--primary);">Tên sản phẩm</th>
+                                <th style="color: var(--primary);">Số lượng bán</th>
+                                <th style="color: var(--primary);">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="product, iterator : ${topProducts}" class="border-bottom">
+                                <td>
+                                    <span class="rank-badge" th:text="${iterator.count}"></span>
+                                    <span th:text="${product.get('name')}">Product Name</span>
+                                </td>
+                                <td>
+                                    <strong th:text="${product.get('quantity')}">0</strong> 
+                                    <span style="color: var(--text-muted); font-size: 0.85rem;">sản phẩm</span>
+                                </td>
+                                <td>
+                                    <span style="color: var(--primary); font-weight: 600;" th:text="${product.get('revenue')}">0 đ</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-center py-4" th:if="${topProducts.isEmpty()}">
+                    <i class="bi bi-inbox" style="font-size: 2rem; color: rgba(255, 107, 53, 0.3);"></i>
+                    <p class="text-muted mt-2">Chưa có dữ liệu bán hàng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="form-card mt-4 p-4 fade-in-up">
+        <h5 class="mb-3"><i class="bi bi-info-circle"></i> Thông tin thêm</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Khoảng thời gian</span>
+                    <span class="info-value" th:text="${dateRangeDisplay}">dd/mm/yyyy - dd/mm/yyyy</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Số ngày trong khoảng</span>
+                    <span class="info-value" th:text="${daysBetween}">0</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-box">
+                    <span class="info-label">Doanh thu/ngày trung bình</span>
+                    <span class="info-value" th:text="|${avgRevenuePerDay} đ|">0 đ</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+        border: 2px solid rgba(255, 107, 53, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.25);
+        transform: translateY(-3px);
+    }
+
+    .metric-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .metric-header i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .metric-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin: 0.5rem 0;
+    }
+
+    .metric-unit {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .status-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .status-item {
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+    }
+
+    .status-item:last-child {
+        border-bottom: none;
+    }
+
+    .status-name {
+        color: white;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .status-count {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, var(--primary), #FF8C42);
+        color: white;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.8rem;
+        margin-right: 0.75rem;
+    }
+
+    .info-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: rgba(255, 107, 53, 0.1);
+        border-left: 3px solid var(--primary);
+        border-radius: 8px;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    .info-value {
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .table {
+        color: var(--text);
+    }
+
+    .table thead tr {
+        border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+    }
+
+    .table td {
+        padding: 1rem 0.5rem;
+        vertical-align: middle;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(255, 107, 53, 0.05);
+    }
+</style>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

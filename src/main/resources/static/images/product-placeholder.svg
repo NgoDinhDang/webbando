@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" rx="36" fill="#0F1B2D"/>
+  <rect x="40" y="40" width="720" height="520" rx="28" fill="#13253C" stroke="#2E6BE6" stroke-opacity="0.35"/>
+  <circle cx="278" cy="232" r="88" fill="#1D7DF2" fill-opacity="0.24"/>
+  <path d="M196 394L294 285L374 365L462 260L604 394" stroke="#8ED8FF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="470" fill="#E8F1FF" font-family="Arial, sans-serif" font-size="44" text-anchor="middle">SportShop Image</text>
+</svg>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <div class="row g-5 align-items-center min-vh-80">
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="glass-panel fade-in-up">
+                <div class="mb-4">
+                    <span class="section-kicker"><i class="bi bi-shield-check"></i>Welcome back</span>
+                    <h2 class="hero-title fs-1">Trải nghiệm mua sắm đẳng cấp.</h2>
+                    <p class="section-subtitle">Đăng nhập để khám phá những bộ sưu tập mới nhất và ưu đãi đặc quyền dành riêng cho bạn.</p>
+                </div>
+                
+                <div class="d-flex flex-column gap-3">
+                    <div class="action-feature">
+                        <div class="feature-icon">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-white">Giao diện tinh tế</strong>
+                            <span class="small text-muted">Cảm giác mượt mà trong từng thao tác.</span>
+                        </div>
+                    </div>
+                    <div class="action-feature">
+                        <div class="feature-icon">
+                            <i class="bi bi-rocket-takeoff"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-white">Bảo mật tuyệt đối</strong>
+                            <span class="small text-muted">Dữ liệu luôn được bảo vệ tối đa.</span>
+                        </div>
+                    </div>
+                    <div class="action-feature">
+                        <div class="feature-icon">
+                            <i class="bi bi-gift"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-white">Ưu đãi độc quyền</strong>
+                            <span class="small text-muted">Nhận thưởng và khuyến mãi đặc biệt.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="form-card fade-in-up stagger-1">
+                <div class="mb-4">
+                    <h2 class="section-title mb-1">Đăng nhập</h2>
+                    <p class="section-subtitle">Vui lòng điền thông tin để tiếp tục</p>
+                </div>
+
+                <div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm mb-4" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4" th:text="${errorMessage}"></div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input class="form-control" type="text" name="username" placeholder="Nhập username..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu</label>
+                        <input class="form-control" type="password" name="password" placeholder="••••••••" required>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end mb-4">
+                        <a th:href="@{/forgot-password}" class="text-muted small text-decoration-none">Quên mật khẩu?</a>
+                    </div>
+
+                    <button class="btn btn-primary w-100 mb-3" type="submit">
+                        <i class="bi bi-arrow-right"></i> ĐĂNG NHẬP NGAY
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <p class="small text-muted">Chưa có tài khoản? <a th:href="@{/register}" class="text-white fw-bold text-decoration-none">Đăng ký thành viên</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

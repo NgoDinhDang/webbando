@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-5 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-chat-dots"></i>Hỗ trợ khách hàng</span>
+                <h2 class="section-title" th:text="'Chat với ' + ${chatUser.fullName}"></h2>
+                <p class="section-subtitle mb-0" th:text="${chatUser.email}"></p>
+            </div>
+            <div>
+                <a th:href="@{/admin/chat}" class="btn btn-outline-light border-0">
+                    <i class="bi bi-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alert Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Chat Container -->
+    <div class="row g-0 fade-in-up">
+        <div class="col-12">
+            <div class="form-card" style="border-radius: 15px; overflow: hidden;">
+                <!-- Chat Header -->
+                <div class="p-4" style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%); border-bottom: 2px solid rgba(255, 107, 53, 0.2);">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), #FF8C42); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.2rem;">
+                                <span th:text="${chatUser.fullName != null && chatUser.fullName.length() > 0} ? ${chatUser.fullName.substring(0, 1).toUpperCase()} : 'U'"></span>
+                            </div>
+                            <div>
+                                <h5 class="mb-0" th:text="${chatUser.fullName}"></h5>
+                                <small class="text-muted">
+                                    <i class="bi bi-envelope"></i> <span th:text="${chatUser.email}"></span>
+                                </small>
+                            </div>
+                        </div>
+                        <a th:href="@{/admin/chat}" class="btn btn-outline-light border-0">
+                            <i class="bi bi-x-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages p-4" style="height: 500px; overflow-y: auto; background: rgba(255, 107, 53, 0.02);">
+                    <div th:if="${#lists.isEmpty(chatHistory)}" class="text-center py-5">
+                        <i class="bi bi-chat-left" style="font-size: 3rem; color: rgba(255, 107, 53, 0.3);"></i>
+                        <p class="text-muted mt-3">Chưa có tin nhắn</p>
+                    </div>
+
+                    <div th:each="chat : ${chatHistory}" class="mb-4">
+                        <!-- User Message -->
+                        <div th:if="${chat.isFromUser()}" class="d-flex justify-content-end gap-2 mb-3">
+                            <div style="max-width: 70%;">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <div style="background: linear-gradient(135deg, var(--primary), #FF8C42); color: white; padding: 1rem; border-radius: 15px; border-bottom-right-radius: 5px;">
+                                        <p class="mb-1" th:text="${chat.message}"></p>
+                                        <small style="opacity: 0.8;" th:text="${#temporals.format(chat.createdAt, 'HH:mm dd/MM')}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Message -->
+                        <div th:if="${chat.isFromAdmin()}" class="d-flex justify-content-start gap-2 mb-3">
+                            <div style="max-width: 70%;">
+                                <div class="d-flex justify-content-start gap-2">
+                                    <div style="background: rgba(255, 107, 53, 0.1); border: 1px solid rgba(255, 107, 53, 0.3); color: white; padding: 1rem; border-radius: 15px; border-bottom-left-radius: 5px;">
+                                        <p class="mb-1" th:text="${chat.message}"></p>
+                                        <small style="opacity: 0.8;" th:text="${#temporals.format(chat.createdAt, 'HH:mm dd/MM')}"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div style="border-top: 2px solid rgba(255, 107, 53, 0.2); padding: 1.5rem;">
+                    <form method="POST" th:action="@{/admin/chat/{id}/send(id=${chatUser.id})}" class="d-flex gap-2">
+                        <input 
+                            type="text" 
+                            name="message" 
+                            class="form-control" 
+                            placeholder="Nhập tin nhắn..." 
+                            required
+                            style="border-radius: 25px; padding: 0.75rem 1.5rem; background: rgba(255, 107, 53, 0.05); border: 1px solid var(--primary); color: white;">
+                        <button 
+                            type="submit" 
+                            class="btn btn-primary" 
+                            style="border-radius: 25px; padding: 0.75rem 1.5rem;">
+                            <i class="bi bi-send-fill"></i> Gửi
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Informations Section -->
+    <div class="row g-3 mt-5 fade-in-up">
+        <div class="col-lg-6">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-person-badge"></i> Thông tin khách hàng</h5>
+                <div class="info-row">
+                    <span class="info-label">Tên đầy đủ:</span>
+                    <span class="info-value" th:text="${chatUser.fullName}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value" th:text="${chatUser.email}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Username:</span>
+                    <span class="info-value" th:text="${chatUser.username}"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="form-card p-4">
+                <h5 class="mb-4"><i class="bi bi-clock-history"></i> Hoạt động</h5>
+                <div class="info-row">
+                    <span class="info-label">Tài khoản được tạo:</span>
+                    <span class="info-value" th:text="${#temporals.format(chatUser.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Trạng thái:</span>
+                    <span class="info-value">
+                        <span class="badge bg-success">Hoạt động</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+
+<style>
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+        background: rgba(255, 107, 53, 0.1);
+        border-radius: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb:hover {
+        background: #FF8C42;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: white;
+        font-weight: 500;
+    }
+</style>
+
+<script>
+    // Auto scroll to bottom
+    document.addEventListener('DOMContentLoaded', () => {
+        const messagesContainer = document.querySelector('.chat-messages');
+        if (messagesContainer) {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+    });
+
+    // Refresh every 3 seconds
+    setInterval(() => {
+        location.reload();
+    }, 3000);
+</script>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-4 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-person-vcard"></i>Profile</span>
+                <h2 class="section-title">Hồ sơ cá nhân</h2>
+                <p class="section-subtitle mb-0">Quản lý thông tin tài khoản và bảo mật.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="form-card fade-in-up">
+                <h4 class="text-white mb-4">
+                    <i class="bi bi-image me-2"></i>Ảnh đại diện
+                </h4>
+                
+                <div class="avatar-upload-section mb-5 pb-4" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="d-flex gap-4 align-items-center flex-wrap">
+                        <!-- Current Avatar Display -->
+                        <div class="avatar-display">
+                            <div th:if="${profile.avatarUrl != null}" style="width: 120px; height: 120px; border-radius: 12px; overflow: hidden; border: 3px solid var(--primary); box-shadow: 0 0 20px rgba(255,107,53,0.3);">
+                                <img id="avatarPreview" th:src="${profile.avatarUrl}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            <div th:unless="${profile.avatarUrl != null}" id="avatarPreview" style="width: 120px; height: 120px; border-radius: 12px; border: 3px dashed var(--primary); display: flex; align-items: center; justify-content: center; background: rgba(255,107,53,0.1);">
+                                <i class="bi bi-person-fill" style="font-size: 3rem; color: rgba(255,255,255,0.5);"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Upload Input -->
+                        <div>
+                            <label class="form-label d-block mb-2">Chọn ảnh đại diện</label>
+                            <div class="input-group">
+                                <input class="form-control form-input-file" id="avatarInput" type="file" accept="image/*" style="display: none;">
+                                <button class="btn btn-primary rounded-3" type="button" onclick="document.getElementById('avatarInput').click();">
+                                    <i class="bi bi-upload me-2"></i>Chọn ảnh
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2">JPG, PNG. Max 5MB</small>
+                            <div id="uploadStatus" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-white mb-4">Thông tin tài khoản</h4>
+                
+                <div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm mb-4" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4" th:text="${errorMessage}"></div>
+                
+                <form th:action="@{/profile}" method="post">
+                    <input type="hidden" id="avatarDataUrl" name="avatarUrl" th:value="${profile.avatarUrl}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input class="form-control form-input-disabled" th:value="${profile.username}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vai trò hệ thống</label>
+                            <input class="form-control form-input-disabled" th:value="${profile.role}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Họ và tên</label>
+                            <input class="form-control" name="fullName" th:value="${profile.fullName}" placeholder="Nhập họ tên...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Địa chỉ Email</label>
+                            <input class="form-control" type="email" name="email" th:value="${profile.email}" placeholder="email@vi-du.com">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Số điện thoại</label>
+                            <input class="form-control" name="phone" th:value="${profile.phone}" placeholder="090...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Địa chỉ thường trú</label>
+                            <textarea class="form-control" rows="4" name="address" placeholder="Số nhà, tên đường, quận/huyện..." th:text="${profile.address}"></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-4" type="submit">
+                        <i class="bi bi-check2-circle"></i> Lưu thay đổi
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="form-card fade-in-up stagger-1">
+                <h4 class="text-white mb-4"><i class="bi bi-shield-lock"></i> Đổi mật khẩu</h4>
+                
+                <form th:action="@{/profile/change-password}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu hiện tại</label>
+                        <input class="form-control" type="password" name="currentPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mật khẩu mới</label>
+                        <input class="form-control" type="password" name="newPassword" placeholder="Tối thiểu 6 ký tự" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Xác nhận mật khẩu mới</label>
+                        <input class="form-control" type="password" name="confirmPassword" placeholder="Nhập lại mật khẩu mới" required>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary w-100 mb-3" type="submit">
+                        <i class="bi bi-key"></i> Cập nhật mật khẩu
+                    </button>
+                </form>
+                
+                <div class="glass-panel-sm p-3 rounded-3">
+                    <p class="small text-muted mb-0">
+                        <i class="bi bi-info-circle me-2"></i> Lưu ý: Sử dụng mật khẩu mạnh để bảo vệ tài khoản.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+<div th:replace="~{fragments/common :: scripts}"></div>
+
+<script>
+document.getElementById('avatarInput')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+        document.getElementById('uploadStatus').innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle"></i> File quá lớn (max 5MB)</span>';
+        return;
+    }
+    
+    // Convert to base64
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const base64 = event.target.result;
+        document.getElementById('avatarDataUrl').value = base64;
+        document.getElementById('avatarPreview').style.border = '3px solid var(--primary)';
+        document.getElementById('avatarPreview').innerHTML = '<img src="' + base64 + '" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">';
+        document.getElementById('uploadStatus').innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Ảnh sẽ được cập nhật khi lưu</span>';
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+
+</body>
+</html>

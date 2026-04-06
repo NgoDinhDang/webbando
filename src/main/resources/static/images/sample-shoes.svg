@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#091321"/>
+  <rect x="70" y="70" width="1060" height="760" rx="48" fill="url(#paint0_linear)"/>
+  <path d="M220 560C310 560 410 540 510 470L630 390L730 500H870C940 500 990 555 990 620V670H220C175 670 140 635 140 590C140 573 153 560 170 560H220Z" fill="#F5FAFF"/>
+  <path d="M510 470L610 430L760 530H630L510 470Z" fill="#77C6FF"/>
+  <path d="M350 598H450" stroke="#1D7DF2" stroke-width="18" stroke-linecap="round"/>
+  <path d="M480 598H580" stroke="#1D7DF2" stroke-width="18" stroke-linecap="round"/>
+  <path d="M610 598H710" stroke="#1D7DF2" stroke-width="18" stroke-linecap="round"/>
+  <text x="600" y="790" fill="#EAF4FF" font-size="52" font-family="Arial" text-anchor="middle">BlueRun Shoes</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="70" y1="70" x2="1130" y2="830" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102B52"/>
+      <stop offset="1" stop-color="#0A1626"/>
+    </linearGradient>
+  </defs>
+</svg>

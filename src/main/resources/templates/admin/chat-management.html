@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-5 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-chat-dots"></i>Hỗ trợ khách hàng</span>
+                <h2 class="section-title">Quản lý Chat</h2>
+                <p class="section-subtitle mb-0">Xem và trả lời tin nhắn từ khách hàng</p>
+            </div>
+            <div>
+                <div class="badge bg-danger" th:if="${unreadCount > 0}">
+                    <i class="bi bi-exclamation-circle"></i> 
+                    <span th:text="${unreadCount}"></span> tin nhắn chưa đọc
+                </div>
+                <div class="badge bg-success" th:if="${unreadCount == 0}">
+                    <i class="bi bi-check-circle"></i> Không có tin nhắn chưa đọc
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat List -->
+    <div class="row g-3 fade-in-up">
+        <div class="col-12">
+            <div class="form-card p-0" style="border-radius: 15px; overflow: hidden;">
+                <!-- Header -->
+                <div class="p-4" style="background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%); border-bottom: 2px solid rgba(255, 107, 53, 0.2);">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people"></i> Danh sách khách hàng có tin nhắn
+                    </h5>
+                </div>
+
+                <!-- Users List -->
+                <div th:if="${!#lists.isEmpty(usersWithMessages)}">
+                    <div class="list-group list-group-flush">
+                        <div th:each="user, iterator : ${usersWithMessages}" class="list-group-item border-0 p-0" style="border-bottom: 1px solid rgba(255, 107, 53, 0.2) !important;">
+                            <a th:href="@{/admin/chat/{id}(id=${user.id})}" class="d-flex align-items-center justify-content-between p-4 text-decoration-none" style="transition: all 0.3s ease; background: rgba(255, 107, 53, 0.02);">
+                                <div class="d-flex align-items-center gap-3 flex-1">
+                                    <!-- Avatar -->
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), #FF8C42); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.2rem;">
+                                        <span th:text="${user.fullName != null && user.fullName.length() > 0} ? ${user.fullName.substring(0, 1).toUpperCase()} : 'U'"></span>
+                                    </div>
+
+                                    <!-- Info -->
+                                    <div class="flex-1">
+                                        <h6 class="mb-1" th:text="${user.fullName}"></h6>
+                                        <p class="text-muted mb-0 small">
+                                            <i class="bi bi-envelope"></i> <span th:text="${user.email}"></span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Status -->
+                                <i class="bi bi-chevron-right" style="font-size: 1.2rem; color: var(--primary);"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(usersWithMessages)}" class="text-center py-5 p-4">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: rgba(255, 107, 53, 0.3);"></i>
+                    <p class="text-muted mt-3">Chưa có tin nhắn từ khách hàng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+
+<style>
+    .list-group-item {
+        background: transparent !important;
+    }
+
+    .list-group-item a:hover {
+        background: rgba(255, 107, 53, 0.08) !important;
+    }
+</style>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#091321"/>
+  <rect x="70" y="70" width="1060" height="760" rx="48" fill="url(#paint0_linear)"/>
+  <path d="M450 210L540 170H660L750 210L850 340L760 420L700 730H500L440 420L350 340L450 210Z" fill="#1D7DF2"/>
+  <path d="M570 170H630V730H570V170Z" fill="#DDF0FF"/>
+  <path d="M470 270L570 360V470L440 390L470 270Z" fill="#7FD4FF"/>
+  <path d="M730 270L630 360V470L760 390L730 270Z" fill="#7FD4FF"/>
+  <text x="600" y="790" fill="#EAF4FF" font-size="52" font-family="Arial" text-anchor="middle">Training Jacket</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="70" y1="70" x2="1130" y2="830" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12386E"/>
+      <stop offset="1" stop-color="#0B1422"/>
+    </linearGradient>
+  </defs>
+</svg>

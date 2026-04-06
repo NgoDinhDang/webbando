@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-4 fade-in-up">
+        <span class="section-kicker"><i class="bi bi-people"></i>Admin users</span>
+        <h2 class="section-title">Quan ly nguoi dung</h2>
+        <p class="section-subtitle mb-0">Bang thong tin gon dep de kiem soat tai khoan va vai tro trong he thong.</p>
+    </section>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="table-card fade-in-up">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Thao tac</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.username}"></td>
+                <td><span class="badge badge-role" th:text="${user.role}"></span></td>
+                <td>
+                    <a class="btn btn-sm btn-outline-danger" th:href="@{'/users/delete/' + ${user.id}}" onclick="return confirm('Ban chac chan muon xoa nguoi dung nay?');"><i class="bi bi-trash3"></i>Xoa</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${pageTitle})}"></head>
+<body class="page-shell">
+<nav th:replace="~{fragments/common :: navbar(${currentUser})}"></nav>
+
+<main class="container py-5">
+    <section class="admin-hero mb-5 fade-in-up">
+        <div class="catalog-toolbar">
+            <div>
+                <span class="section-kicker"><i class="bi bi-boxes"></i>Quản lý kho hàng</span>
+                <h2 class="section-title">Quản lý tồn kho</h2>
+                <p class="section-subtitle mb-0">Cập nhật số lượng sản phẩm, giám sát hàng tồn kho và cảnh báo hàng sắp hết.</p>
+            </div>
+            <div class="catalog-result">
+                <i class="bi bi-box"></i>
+                <span th:text="${totalProducts} + ' sản phẩm'">0 sản phẩm</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Inventory Metrics -->
+    <div class="row g-3 mb-5 fade-in-up">
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-boxes"></i>
+                    <span class="metric-label">Tổng sản phẩm</span>
+                </div>
+                <div class="metric-value" th:text="${totalProducts}">0</div>
+                <div class="metric-unit">trong kho</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-stack"></i>
+                    <span class="metric-label">Tổng số unit</span>
+                </div>
+                <div class="metric-value" th:text="${totalUnitsInStock}">0</div>
+                <div class="metric-unit">cái</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span class="metric-label">Giá trị hàng tồn</span>
+                </div>
+                <div class="metric-value" th:text="${totalInventoryValue}">0 đ</div>
+                <div class="metric-unit">tổng cộng</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="metric-card" style="border-color: rgba(255, 87, 34, 0.6);">
+                <div class="metric-header">
+                    <i class="bi bi-exclamation-triangle" style="color: #FF5722;"></i>
+                    <span class="metric-label">Hàng sắp hết</span>
+                </div>
+                <div class="metric-value" style="color: #FF5722;" th:text="${lowStockCount}">0</div>
+                <div class="metric-unit">(&lt; 10 unit)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="form-card mb-4 fade-in-up p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-funnel"></i> Tìm kiếm và lọc</h5>
+        </div>
+        <form method="get" th:action="@{/admin/inventory}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-search me-1"></i>Tên sản phẩm</label>
+                <input class="form-control" type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm sản phẩm...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label"><i class="bi bi-sort-down me-1"></i>Sắp xếp</label>
+                <select class="form-control" name="sortBy">
+                    <option value="name" th:selected="${sortBy == 'name'}">Tên (A-Z)</option>
+                    <option value="low-stock" th:selected="${sortBy == 'low-stock'}">Tồn kho thấp nhất</option>
+                    <option value="high-stock" th:selected="${sortBy == 'high-stock'}">Tồn kho cao nhất</option>
+                    <option value="price-asc" th:selected="${sortBy == 'price-asc'}">Giá (thấp → cao)</option>
+                    <option value="price-desc" th:selected="${sortBy == 'price-desc'}">Giá (cao → thấp)</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-funnel-fill"></i> Lọc
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a class="btn btn-outline-light w-100 border-0" th:href="@{/admin/inventory}">
+                    <i class="bi bi-arrow-clockwise"></i> Đặt lại
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div th:if="${lowStockCount > 0}" class="alert alert-warning fade-in-up mb-4" style="background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 193, 7, 0.4); border-radius: 8px;">
+        <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-exclamation-triangle-fill mt-1" style="color: #FFC107; font-size: 1.25rem;"></i>
+            <div>
+                <h6 class="text-warning mb-1">
+                    <i class="bi bi-exclamation-circle"></i> 
+                    <span th:text="${lowStockCount}">0</span> sản phẩm sắp hết hàng
+                </h6>
+                <p class="mb-0 small" style="color: var(--text-muted);">
+                    Những sản phẩm dưới 10 unit cần được cập nhật tồn kho sớm để tránh hết hàng.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div th:if="${!products.isEmpty()}" class="form-card fade-in-up p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-header">
+                    <tr>
+                        <th style="width: 5%; text-align: center;">
+                            <input type="checkbox" id="selectAll" class="form-check-input" onclick="toggleAll(this)">
+                        </th>
+                        <th style="width: 35%; color: var(--primary); font-weight: 700;">Tên sản phẩm</th>
+                        <th style="width: 15%; color: var(--primary); font-weight: 700;">Giá</th>
+                        <th style="width: 15%; color: var(--primary); font-weight: 700;">Tồn kho</th>
+                        <th style="width: 15%; color: var(--primary); font-weight: 700;">Giá trị hàng</th>
+                        <th style="width: 15%; color: var(--primary); font-weight: 700;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="product, iterator : ${products}" class="product-row" th:classappend="${product.stockQuantity < 10} ? 'low-stock-row' : ''">
+                        <td style="text-align: center;">
+                            <input type="checkbox" class="form-check-input product-checkbox" th:value="${product.id}">
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="product-thumb">
+                                    <img th:if="${product.image}" th:src="${product.image}" alt="Product" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                                    <div th:if="!${product.image}" style="width: 40px; height: 40px; background: rgba(255, 107, 53, 0.2); border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="bi bi-image" style="color: var(--primary); font-size: 1.25rem;"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="product-name fw-600" th:text="${product.name}">Product Name</span>
+                                    <br>
+                                    <span class="small text-muted" th:text="'ID: ' + ${product.id}">ID: 0</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="price-badge" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')}">0</span> đ
+                        </td>
+                        <td>
+                            <div class="stock-info">
+                                <span class="stock-badge" th:classappend="${product.stockQuantity < 10} ? 'low' : ''" th:text="${product.stockQuantity}">0</span>
+                                <span class="stock-unit">unit</span>
+                                <span th:if="${product.stockQuantity < 10}" class="stock-warning badge bg-danger ms-2">
+                                    <i class="bi bi-exclamation-circle"></i> Thấp
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="value-badge" th:text="${#numbers.formatDecimal(product.price * product.stockQuantity, 0, 'COMMA', 2, 'POINT')}">0</span> đ
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" th:data-product-id="${product.id}" th:data-product-name="${product.name}" onclick="openUpdateModal(this)">
+                                    <i class="bi bi-pencil"></i> Sửa
+                                </button>
+                                <a th:href="@{'/product/' + ${product.id}}" class="btn btn-outline-secondary" target="_blank">
+                                    <i class="bi bi-box"></i> Chi tiết
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="bulk-actions p-3 border-top" style="display: none;" id="bulkActions">
+            <form method="post" th:action="@{/admin/inventory/bulk-update}" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <span class="text-muted">Cập nhật <strong id="selectedCount">0</strong> sản phẩm được chọn:</span>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-control form-control-sm" name="actionType" required>
+                        <option value="">-- Chọn hành động --</option>
+                        <option value="setQuantity">Đặt số lượng</option>
+                        <option value="addQuantity">Thêm số lượng</option>
+                        <option value="reduceQuantity">Giảm số lượng</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control form-control-sm" name="quantity" placeholder="Số lượng" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="bi bi-check-circle"></i> Áp dụng
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-light btn-sm w-100 border-0" onclick="document.getElementById('selectAll').checked = false; updateBulkActions(); event.preventDefault();">
+                        <i class="bi bi-x-circle"></i> Bỏ chọn
+                    </button>
+                </div>
+                <input type="hidden" id="selectedProducts" name="productId">
+            </form>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${products.isEmpty()}" class="form-card empty-state text-center fade-in-up">
+        <i class="bi bi-inbox"></i>
+        <h4 class="text-white mt-3">Không tìm thấy sản phẩm</h4>
+        <p class="section-subtitle mb-0">Hãy thử thay đổi bộ lọc hoặc kiểm tra lại từ khóa tìm kiếm.</p>
+    </div>
+</main>
+
+<!-- Update Stock Modal -->
+<div class="modal fade" id="updateStockModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-0" style="border: 1px solid rgba(255, 107, 53, 0.3);">
+            <div class="modal-header border-bottom" style="border-color: rgba(255, 107, 53, 0.2);">
+                <h5 class="modal-title" style="color: white;">
+                    <i class="bi bi-pencil-square"></i> Cập nhật tồn kho
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" th:action="@{/admin/inventory/update}" id="updateStockForm">
+                <div class="modal-body">
+                    <h6 class="text-white mb-3" id="productNameDisplay">Product Name</h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="color: white;">Hành động</label>
+                        <select class="form-control" name="action" required>
+                            <option value="set">Đặt số lượng chính xác</option>
+                            <option value="add">Thêm số lượng</option>
+                            <option value="reduce">Giảm số lượng</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="color: white;">Số lượng</label>
+                        <input type="number" class="form-control" name="quantity" placeholder="Nhập số lượng" required min="0">
+                    </div>
+
+                    <div th:if="false" id="productIdInput"></div>
+                </div>
+                <div class="modal-footer border-top" style="border-color: rgba(255, 107, 53, 0.2);">
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Cập nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+        border: 2px solid rgba(255, 107, 53, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.25);
+        transform: translateY(-3px);
+    }
+
+    .metric-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .metric-header i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .metric-label {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        margin: 0.5rem 0;
+    }
+
+    .metric-unit {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .table-header {
+        background: rgba(255, 107, 53, 0.1);
+        border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+        position: sticky;
+        top: 0;
+    }
+
+    .table-header th {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    .product-row {
+        border-bottom: 1px solid rgba(255, 107, 53, 0.1);
+        transition: all 0.2s ease;
+    }
+
+    .product-row:hover {
+        background: rgba(255, 107, 53, 0.05);
+    }
+
+    .product-row.low-stock-row {
+        background: rgba(255, 87, 34, 0.08);
+    }
+
+    .product-row td {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    .product-name {
+        color: white;
+        font-size: 0.95rem;
+    }
+
+    .price-badge {
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .stock-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .stock-badge {
+        background: rgba(0, 217, 255, 0.2);
+        color: #00D9FF;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .stock-badge.low {
+        background: rgba(255, 87, 34, 0.2);
+        color: #FF5722;
+    }
+
+    .stock-unit {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .stock-warning {
+        font-size: 0.75rem;
+    }
+
+    .value-badge {
+        color: #00D9FF;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .bulk-actions {
+        background: rgba(255, 107, 53, 0.05);
+        border-radius: 0 0 12px 12px;
+    }
+
+    .modal-content {
+        background: #0a0e27 !important;
+        border: 1px solid rgba(255, 107, 53, 0.3) !important;
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        color: white;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+        color: white;
+        box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
+    }
+
+    .form-check-input {
+        background-color: rgba(255, 107, 53, 0.2);
+        border: 1px solid rgba(255, 107, 53, 0.5);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+</style>
+
+<script>
+    function toggleAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.product-checkbox');
+        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        updateBulkActions();
+    }
+
+    function updateBulkActions() {
+        const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+        const bulkActionsDiv = document.getElementById('bulkActions');
+        const selectedCountSpan = document.getElementById('selectedCount');
+        const selectedProductsInput = document.getElementById('selectedProducts');
+        
+        if (checkboxes.length > 0) {
+            bulkActionsDiv.style.display = 'block';
+            selectedCountSpan.textContent = checkboxes.length;
+            const productIds = Array.from(checkboxes).map(cb => cb.value);
+            selectedProductsInput.value = productIds.join(',');
+        } else {
+            bulkActionsDiv.style.display = 'none';
+            document.getElementById('selectAll').checked = false;
+        }
+    }
+
+    document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateBulkActions);
+    });
+
+    function openUpdateModal(button) {
+        const productId = button.getAttribute('data-product-id');
+        const productName = button.getAttribute('data-product-name');
+        
+        document.getElementById('productNameDisplay').textContent = productName;
+        
+        const form = document.getElementById('updateStockForm');
+        form.action = '/admin/inventory/update/' + productId;
+        
+        document.getElementById('updateStockModal').querySelector('[name="quantity"]').value = '';
+        document.getElementById('updateStockModal').querySelector('[name="action"]').value = 'set';
+        
+        new bootstrap.Modal(document.getElementById('updateStockModal')).show();
+    }
+</script>
+
+<div th:replace="~{fragments/common :: scripts}"></div>
+</body>
+</html>
